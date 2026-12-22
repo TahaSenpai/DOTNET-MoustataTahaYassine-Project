@@ -1,0 +1,217 @@
+@model FormationDetailsViewModel
+@{
+    var f = Model.Formation;
+    ViewData["Title"] = f.Intitule;
+    var estAdmin = User.IsInRole("Admin");
+    var connecte = User.Identity?.IsAuthenticated == true;
+    var tauxRemplissage = f.CapaciteMax == 0 ? 0 : Math.Min(100, 100 * Model.NbInscrits / f.CapaciteMax);
+    var inscription = Model.InscriptionEtudiant;
+    var inscriptionActive = inscription?.Statut is StatutInscription.EnAttente or StatutInscription.Validee;
+}
+
+<nav aria-label="Fil d'Ariane" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Catalogue</a></li>
+        @if (f.Categorie != null)
+        {
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-CategorieId="@f.CategorieId">@f.Categorie.Nom</a></li>
+        }
+        <li class="breadcrumb-item active" aria-current="page">@f.Intitule</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panneau">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge rounded-pill text-bg-light border"><i class="bi bi-@(f.Categorie?.Icone ?? "journal-bookmark") me-1"></i>@(f.Categorie?.Nom ?? "Sans catégorie")</span>
+                <span class="badge rounded-pill bg-@f.Niveau.CouleurNiveau()-subtle text-@f.Niveau.CouleurNiveau()-emphasis">@f.Niveau.Nom()</span>
+            </div>
+            <h1 class="page-titre">@f.Intitule</h1>
+            <div class="d-flex flex-wrap gap-3 text-muted small mt-2 mb-4">
+                <span><i class="bi bi-clock me-1"></i>@f.DureeEnHeures heures</span>
+                <span><partial name="_Etoiles" model="Model.NoteMoyenne" /> @(f.Evaluations.Count > 0 ? $"({f.Evaluations.Count} avis)" : "")</span>
+                <span><i class="bi bi-calendar3 me-1"></i>Publiée le @f.DateCreation.ToString("d MMMM yyyy")</span>
+            </div>
+
+            <h2 class="h5 fw-bold">À propos de cette formation</h2>
+            <p class="texte-long">@f.Description</p>
+        </div>
+
+        @* ---------- Planning ---------- *@
+        <div class="panneau mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-calendar-week me-2 text-primary"></i>Planning des sessions</h2>
+                @if (estAdmin)
+                {
+                    <a asp-controller="Sessions" asp-action="Create" asp-route-formationId="@f.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Planifier</a>
+                }
+            </div>
+
+            @if (f.Sessions.Count == 0)
+            {
+                <p class="text-muted mb-0">Aucune session n'est encore planifiée.</p>
+            }
+            else
+            {
+                <ul class="liste-sessions">
+                    @foreach (var s in f.Sessions)
+                    {
+                        var passee = s.DateFin < DateTime.Now;
+                        <li class="@(passee ? "passee" : "")">
+                            <div class="date-bloc">
+                                <span class="jour">@s.DateDebut.ToString("dd")</span>
+                                <span class="mois">@s.DateDebut.ToString("MMM")</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">@s.Titre @if (passee) { <span class="badge text-bg-light border ms-1">Terminée</span> }</div>
+                                <div class="small text-muted">
+                                    <i class="bi bi-clock me-1"></i>@s.DateDebut.ToString("dddd d MMMM, HH'h'mm") – @s.DateFin.ToString("HH'h'mm")
+                                    <span class="ms-2"><i class="bi bi-geo-alt me-1"></i>@s.Salle</span>
+                                </div>
+                            </div>
+                            @if (estAdmin)
+                            {
+                                <div class="d-flex gap-1">
+                                    <a asp-controller="Sessions" asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-light" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                    <form asp-controller="Sessions" asp-action="Delete" asp-route-id="@s.Id" method="post"
+                                          data-confirm="Supprimer la session « @s.Titre » du @s.DateDebut.ToString("d MMMM") ?">
+                                        <button type="submit" class="btn btn-sm btn-light text-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        @* ---------- Avis ---------- *@
+        <div class="panneau mt-4" id="avis">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-chat-square-heart me-2 text-primary"></i>Avis des étudiants</h2>
+
+            @if (Model.PeutEvaluer)
+            {
+                <form asp-controller="Evaluations" asp-action="Enregistrer" method="post" class="avis-form mb-4">
+                    <input type="hidden" name="FormationId" value="@f.Id" />
+                    <div class="fw-semibold mb-2">@(Model.EvaluationEtudiant == null ? "Donnez votre avis" : "Modifier votre avis")</div>
+                    <div class="note-selection mb-2" role="radiogroup" aria-label="Note">
+                        @for (var n = 5; n >= 1; n--)
+                        {
+                            <input type="radio" id="note@(n)" name="Note" value="@n" @(Model.NouvelleEvaluation.Note == n ? "checked" : "") />
+                            <label for="note@(n)" title="@n / 5"><i class="bi bi-star-fill"></i></label>
+                        }
+                    </div>
+                    <textarea name="Commentaire" class="form-control mb-2" rows="2" maxlength="500"
+                              placeholder="Qu'avez-vous pensé de cette formation ? (facultatif)">@Model.NouvelleEvaluation.Commentaire</textarea>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-send me-1"></i>Publier</button>
+                </form>
+            }
+
+            @if (f.Evaluations.Count == 0)
+            {
+                <p class="text-muted mb-0">Aucun avis pour le moment.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var e in f.Evaluations)
+                    {
+                        <div class="avis">
+                            <span class="avatar avatar-sm">@Affichage.Initiales(e.Etudiant!.Prenom, e.Etudiant.Nom)</span>
+                            <div class="flex-grow-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="fw-semibold">@e.Etudiant.Prenom @e.Etudiant.Nom[..1].</span>
+                                    <partial name="_Etoiles" model="(double?)e.Note" />
+                                    <span class="small text-muted">@e.DateEvaluation.ToString("d MMM yyyy")</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(e.Commentaire))
+                                {
+                                    <p class="mb-0 mt-1">@e.Commentaire</p>
+                                }
+                            </div>
+                            @if (estAdmin)
+                            {
+                                <form asp-controller="Evaluations" asp-action="Delete" asp-route-id="@e.Id" method="post" data-confirm="Retirer cet avis ?">
+                                    <button type="submit" class="btn btn-sm btn-light text-danger" title="Retirer l'avis"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @* ---------- Colonne de droite : inscription ---------- *@
+    <div class="col-lg-4">
+        <div class="panneau panneau-collant">
+            <div class="prix prix-lg">@Affichage.Prix(f.Prix)</div>
+            <div class="small text-muted mb-3">Formation complète de @f.DureeEnHeures heures</div>
+
+            <div class="d-flex justify-content-between small mb-1">
+                <span>Places occupées</span>
+                <span class="fw-semibold">@Model.NbInscrits / @f.CapaciteMax</span>
+            </div>
+            <div class="progress mb-3" role="progressbar" aria-label="Remplissage" aria-valuenow="@tauxRemplissage" aria-valuemin="0" aria-valuemax="100" style="height:8px">
+                <div class="progress-bar @(tauxRemplissage >= 100 ? "bg-danger" : tauxRemplissage >= 80 ? "bg-warning" : "")" style="width:@tauxRemplissage%"></div>
+            </div>
+
+            @if (!connecte)
+            {
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path" class="btn btn-primary w-100 btn-lg">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter pour s'inscrire
+                </a>
+                <p class="small text-muted text-center mt-2 mb-0">Pas de compte ? <a asp-controller="Account" asp-action="Register">Inscription gratuite</a></p>
+            }
+            else if (Model.EstEtudiant)
+            {
+                if (inscriptionActive)
+                {
+                    <div class="alert alert-@inscription!.Statut.CouleurStatut() bg-@inscription.Statut.CouleurStatut()-subtle mb-2">
+                        <i class="bi bi-@inscription.Statut.IconeStatut() me-1"></i>
+                        @(inscription.Statut == StatutInscription.Validee ? "Votre inscription est validée." : "Votre demande est en attente de validation.")
+                    </div>
+                    <a asp-controller="Inscriptions" asp-action="MesInscriptions" class="btn btn-outline-primary w-100">Voir mes inscriptions</a>
+                }
+                else if (Model.PlacesRestantes == 0)
+                {
+                    <button class="btn btn-secondary w-100 btn-lg" disabled><i class="bi bi-slash-circle me-2"></i>Formation complète</button>
+                }
+                else
+                {
+                    <form asp-controller="Inscriptions" asp-action="Inscrire" method="post"
+                          data-confirm="Confirmer votre demande d'inscription à « @f.Intitule » (@Affichage.Prix(f.Prix)) ?"
+                          data-confirm-class="btn-primary" data-confirm-bouton="Je m'inscris">
+                        <input type="hidden" name="formationId" value="@f.Id" />
+                        <button type="submit" class="btn btn-primary w-100 btn-lg"><i class="bi bi-check2-circle me-2"></i>S'inscrire</button>
+                    </form>
+                    @if (inscription != null)
+                    {
+                        <p class="small text-muted text-center mt-2 mb-0">Demande précédente : @inscription.Statut.Nom().ToLower()</p>
+                    }
+                }
+            }
+            else if (estAdmin)
+            {
+                <div class="d-grid gap-2">
+                    <a asp-action="Edit" asp-route-id="@f.Id" class="btn btn-primary"><i class="bi bi-pencil me-2"></i>Modifier</a>
+                    <a asp-controller="Inscriptions" asp-action="Index" asp-route-FormationId="@f.Id" class="btn btn-outline-primary"><i class="bi bi-card-checklist me-2"></i>Voir les inscriptions</a>
+                    <form asp-action="Delete" asp-route-id="@f.Id" method="post" data-confirm="Supprimer définitivement la formation « @f.Intitule » ?" class="d-grid">
+                        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-2"></i>Supprimer</button>
+                    </form>
+                </div>
+            }
+
+            <hr />
+            <div class="small text-muted mb-2">Votre formateur</div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="avatar avatar-lg">@Affichage.Initiales(f.Formateur!.Prenom, f.Formateur.Nom)</span>
+                <div>
+                    <div class="fw-semibold">@f.Formateur.Prenom @f.Formateur.Nom</div>
+                    <div class="small text-muted">@f.Formateur.Specialite</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

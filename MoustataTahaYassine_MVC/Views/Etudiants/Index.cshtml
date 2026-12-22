@@ -1,0 +1,65 @@
+@model EtudiantsIndexViewModel
+@{
+    ViewData["Title"] = "Étudiants";
+}
+
+<div class="page-entete">
+    <div>
+        <h1 class="page-titre">Étudiants</h1>
+        <p class="text-muted mb-0">@Model.Etudiants.Total étudiant(s) · les étudiants créent leur compte eux-mêmes depuis « Créer un compte ».</p>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="filtres-barre" role="search">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input asp-for="Recherche" class="form-control" placeholder="Nom, email ou téléphone…" />
+        <button class="btn btn-primary" type="submit">Rechercher</button>
+    </div>
+</form>
+
+<div class="panneau p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-app">
+            <thead>
+                <tr><th>Étudiant</th><th>Téléphone</th><th class="text-center">Inscriptions</th><th class="text-center">Validées</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Etudiants.Elements)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar avatar-sm">@string.Concat(e.NomComplet.Split(' ').Take(2).Select(m => m[0]))</span>
+                                <div>
+                                    <a asp-action="Details" asp-route-id="@e.Id" class="fw-semibold">@e.NomComplet</a>
+                                    <div class="small text-muted">@e.Email</div>
+                                </div>
+                                @if (e.ACompte)
+                                {
+                                    <i class="bi bi-person-check text-success ms-1" title="A un compte de connexion"></i>
+                                }
+                            </div>
+                        </td>
+                        <td class="small">@e.Telephone</td>
+                        <td class="text-center">@e.NbInscriptions</td>
+                        <td class="text-center">@e.NbValidees</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-light" title="Voir"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-light" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@e.Id" method="post" class="d-inline"
+                                  data-confirm="Supprimer @e.NomComplet, ses inscriptions, ses avis et son compte ?">
+                                <button type="submit" class="btn btn-sm btn-light text-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Etudiants.Elements.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-5">Aucun étudiant trouvé.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pagination" model="(Model.Etudiants.Page, Model.Etudiants.NbPages, Model.Etudiants.Total)" />

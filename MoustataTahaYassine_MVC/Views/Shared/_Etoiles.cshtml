@@ -1,0 +1,17 @@
+@* Affiche une note sur 5 en étoiles (demi-étoiles comprises). Modèle : double? *@
+@model double?
+@if (Model.HasValue)
+{
+    var note = Math.Round(Model.Value * 2) / 2;
+    <span class="etoiles" title="@Model.Value.ToString("0.0")/5" aria-label="Note : @Model.Value.ToString("0.0") sur 5">
+        @for (var i = 1; i <= 5; i++)
+        {
+            var icone = note >= i ? "star-fill" : note >= i - 0.5 ? "star-half" : "star";
+            <i class="bi bi-@icone"></i>
+        }
+    </span>
+}
+else
+{
+    <span class="small text-muted">Pas encore d'avis</span>
+}

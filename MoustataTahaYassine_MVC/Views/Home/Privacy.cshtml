@@ -2,9 +2,32 @@
     ViewData["Title"] = "Confidentialité";
 }
 
-<div class="feature-card mx-auto" style="max-width: 820px;">
-    <h1 class="h3 fw-bold mb-3"><i class="bi bi-shield-check text-primary me-2"></i>Politique de confidentialité</h1>
-    <p class="text-muted">FormaPro conserve uniquement les données nécessaires à la gestion des formations : nom, prénom, email, téléphone, date de naissance et inscriptions.</p>
-    <p class="text-muted">Les mots de passe ne sont jamais enregistrés en clair : ASP.NET Identity les stocke sous forme hachée.</p>
-    <p class="text-muted mb-0">Chaque utilisateur n'accède qu'aux informations autorisées par son rôle (Admin, Formateur ou Étudiant).</p>
+<div class="panneau mx-auto" style="max-width:860px">
+    <h1 class="page-titre mb-1">Politique de confidentialité</h1>
+    <p class="text-muted">Comment FormaPro utilise vos données.</p>
+
+    <h2 class="h5 fw-bold mt-4">Données collectées</h2>
+    <ul>
+        <li><strong>Compte</strong> : email et mot de passe. Le mot de passe n'est jamais stocké en clair : seule une empreinte (hachage) est enregistrée par ASP.NET Identity.</li>
+        <li><strong>Profil étudiant</strong> : nom, prénom, téléphone et date de naissance, nécessaires au suivi de votre formation.</li>
+        <li><strong>Inscriptions et avis</strong> : les formations demandées, leur statut et les avis que vous publiez.</li>
+        <li><strong>Assistant</strong> : les messages échangés avec le chatbot sont conservés pour garder le fil de la conversation et améliorer le service.</li>
+    </ul>
+
+    <h2 class="h5 fw-bold mt-4">Assistant intelligent</h2>
+    <p>
+        Les questions posées à l'assistant sont envoyées au service Azure OpenAI de Microsoft pour générer une réponse.
+        N'y saisissez pas d'informations sensibles (mot de passe, coordonnées bancaires…).
+        L'administration du centre peut consulter l'historique des conversations.
+    </p>
+
+    <h2 class="h5 fw-bold mt-4">Qui voit quoi ?</h2>
+    <ul>
+        <li>Un étudiant ne voit que ses propres inscriptions.</li>
+        <li>Un formateur ne voit que les étudiants inscrits à ses formations.</li>
+        <li>L'administration gère l'ensemble des données du centre.</li>
+    </ul>
+
+    <h2 class="h5 fw-bold mt-4">Vos droits</h2>
+    <p class="mb-0">Vous pouvez demander à l'administration la modification ou la suppression de votre compte et de vos données à tout moment.</p>
 </div>

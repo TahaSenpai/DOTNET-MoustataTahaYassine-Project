@@ -1,0 +1,46 @@
+@* Carte d'une formation (catalogue, accueil, espace formateur). *@
+@model FormationCarteViewModel
+<article class="formation-card h-100">
+    <div class="formation-card-top">
+        <span class="icon-badge bg-primary-subtle text-primary"><i class="bi bi-@Model.Icone"></i></span>
+        <div class="d-flex flex-wrap gap-1 justify-content-end">
+            <span class="badge rounded-pill text-bg-light border">@(Model.Categorie ?? "Sans catégorie")</span>
+            <span class="badge rounded-pill bg-@Model.Niveau.CouleurNiveau()-subtle text-@Model.Niveau.CouleurNiveau()-emphasis">@Model.Niveau.Nom()</span>
+        </div>
+    </div>
+
+    <h3 class="formation-card-titre">
+        <a asp-controller="Formations" asp-action="Details" asp-route-id="@Model.Id" class="stretched-link">@Model.Intitule</a>
+    </h3>
+    <p class="text-muted small mb-3">@Affichage.Extrait(Model.Description, 120)</p>
+
+    <div class="d-flex align-items-center gap-2 small text-muted mb-3">
+        <span class="avatar avatar-sm">@Model.Formateur[..1]</span>
+        <span>@Model.Formateur</span>
+    </div>
+
+    <div class="formation-card-meta">
+        <span><i class="bi bi-clock me-1"></i>@Model.DureeEnHeures h</span>
+        <span>
+            @if (Model.NoteMoyenne.HasValue)
+            {
+                <i class="bi bi-star-fill text-warning me-1"></i>@Model.NoteMoyenne.Value.ToString("0.0") <span class="text-muted">(@Model.NbAvis)</span>
+            }
+            else
+            {
+                <span class="text-muted">Nouveau</span>
+            }
+        </span>
+        <span class="@(Model.Complet ? "text-danger" : Model.PlacesRestantes <= 3 ? "text-warning-emphasis" : "")">
+            <i class="bi bi-people me-1"></i>@(Model.Complet ? "Complet" : $"{Model.PlacesRestantes} place(s)")
+        </span>
+    </div>
+
+    <div class="formation-card-bas">
+        <span class="prix">@Affichage.Prix(Model.Prix)</span>
+        @if (Model.ProchaineSession.HasValue)
+        {
+            <span class="small text-muted"><i class="bi bi-calendar-event me-1"></i>@Model.ProchaineSession.Value.ToString("d MMM")</span>
+        }
+    </div>
+</article>

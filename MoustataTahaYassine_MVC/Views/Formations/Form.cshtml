@@ -1,0 +1,85 @@
+@model FormationFormViewModel
+@{
+    var creation = Model.Id == 0;
+    ViewData["Title"] = creation ? "Nouvelle formation" : "Modifier la formation";
+}
+
+<div class="page-entete">
+    <div>
+        <h1 class="page-titre">@ViewData["Title"]</h1>
+        <p class="text-muted mb-0">@(creation ? "Ajoutez une formation au catalogue." : Model.Intitule)</p>
+    </div>
+    <a asp-action="@(creation ? "Gestion" : "Details")" asp-route-id="@(creation ? null : Model.Id)" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<div class="panneau">
+    <form asp-action="Enregistrer" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Intitule" class="form-label"></label>
+                <input asp-for="Intitule" class="form-control" placeholder="Ex. : Développement Web avec ASP.NET Core" />
+                <span asp-validation-for="Intitule" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="5" placeholder="Objectifs, programme, prérequis…"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="FormateurId" class="form-label"></label>
+                <select asp-for="FormateurId" asp-items="Model.Formateurs" class="form-select">
+                    <option value="">— Choisir un formateur —</option>
+                </select>
+                <span asp-validation-for="FormateurId" class="text-danger small"></span>
+                @if (Model.Formateurs.Count == 0)
+                {
+                    <div class="form-text text-danger">Aucun formateur : <a asp-controller="Formateurs" asp-action="Create">créez-en un d'abord</a>.</div>
+                }
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CategorieId" class="form-label"></label>
+                <select asp-for="CategorieId" asp-items="Model.Categories" class="form-select">
+                    <option value="">Sans catégorie</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Niveau" class="form-label"></label>
+                <select asp-for="Niveau" asp-items="Html.GetEnumSelectList<NiveauFormation>()" class="form-select"></select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="DureeEnHeures" class="form-label"></label>
+                <input asp-for="DureeEnHeures" class="form-control" />
+                <span asp-validation-for="DureeEnHeures" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Prix" class="form-label">Prix (@Affichage.Devise)</label>
+                <input asp-for="Prix" class="form-control" inputmode="decimal" />
+                <span asp-validation-for="Prix" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="CapaciteMax" class="form-label"></label>
+                <input asp-for="CapaciteMax" class="form-control" />
+                <span asp-validation-for="CapaciteMax" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Enregistrer</button>
+            <a asp-action="Gestion" class="btn btn-light">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

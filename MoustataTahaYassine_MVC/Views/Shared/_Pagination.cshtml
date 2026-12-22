@@ -1,0 +1,39 @@
+@*
+    Pagination réutilisable.
+    Modèle : (int Page, int NbPages, int Total).
+    Garde les autres paramètres de l'URL (recherche, filtres) et ne change que "Page".
+*@
+@model (int Page, int NbPages, int Total)
+@{
+    string Lien(int page)
+    {
+        var parametres = Context.Request.Query
+            .Where(q => !string.Equals(q.Key, "Page", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(q => q.Key, q => q.Value.ToString());
+        parametres["Page"] = page.ToString();
+        return Context.Request.Path + QueryString.Create(parametres!).ToString();
+    }
+
+    var debut = Math.Max(1, Model.Page - 2);
+    var fin = Math.Min(Model.NbPages, Model.Page + 2);
+}
+@if (Model.NbPages > 1)
+{
+    <nav aria-label="Pagination" class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-4">
+        <div class="small text-muted">Page @Model.Page sur @Model.NbPages · @Model.Total résultat(s)</div>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@Lien(Model.Page - 1)" aria-label="Page précédente"><i class="bi bi-chevron-left"></i></a>
+            </li>
+            @for (var p = debut; p <= fin; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")" aria-current="@(p == Model.Page ? "page" : null)">
+                    <a class="page-link" href="@Lien(p)">@p</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page >= Model.NbPages ? "disabled" : "")">
+                <a class="page-link" href="@Lien(Model.Page + 1)" aria-label="Page suivante"><i class="bi bi-chevron-right"></i></a>
+            </li>
+        </ul>
+    </nav>
+}

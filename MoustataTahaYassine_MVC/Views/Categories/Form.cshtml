@@ -1,0 +1,50 @@
+@model Categorie
+@{
+    var creation = Model.Id == 0;
+    ViewData["Title"] = creation ? "Nouvelle catégorie" : "Modifier la catégorie";
+    var icones = new[] { "code-slash", "cpu", "shield-lock", "cloud-check", "palette", "kanban", "database", "phone", "graph-up", "translate", "camera", "journal-bookmark" };
+}
+
+<div class="page-entete">
+    <h1 class="page-titre">@ViewData["Title"]</h1>
+    <a asp-action="Index" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<div class="panneau" style="max-width:720px">
+    <form asp-action="Enregistrer" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Nom" class="form-label"></label>
+            <input asp-for="Nom" class="form-control" placeholder="Ex. : Développement Web" />
+            <span asp-validation-for="Nom" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Icône</label>
+            <div class="choix-icones">
+                @foreach (var icone in icones)
+                {
+                    <input type="radio" class="btn-check" name="Icone" id="icone-@icone" value="@icone" @(Model.Icone == icone ? "checked" : "") />
+                    <label class="btn btn-light" for="icone-@icone" title="@icone"><i class="bi bi-@icone"></i></label>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Enregistrer</button>
+            <a asp-action="Index" class="btn btn-light">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

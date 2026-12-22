@@ -1,0 +1,46 @@
+@model Formateur
+@{
+    ViewData["Title"] = $"{Model.Prenom} {Model.Nom}";
+}
+
+<div class="page-entete">
+    <div class="d-flex align-items-center gap-3">
+        <span class="avatar avatar-xl">@Affichage.Initiales(Model.Prenom, Model.Nom)</span>
+        <div>
+            <h1 class="page-titre mb-0">@Model.Prenom @Model.Nom</h1>
+            <div class="text-muted">@Model.Specialite · <i class="bi bi-envelope"></i> @Model.Email</div>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Supprimer @Model.Prenom @Model.Nom et son compte de connexion ?">
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i></button>
+        </form>
+    </div>
+</div>
+
+<div class="panneau p-0">
+    <div class="p-3 border-bottom fw-bold">Formations animées (@Model.Formations.Count)</div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0 table-app">
+            <thead><tr><th>Formation</th><th>Catégorie</th><th class="text-center">Inscrits validés</th><th class="text-center">En attente</th><th class="text-end">Prix</th></tr></thead>
+            <tbody>
+                @foreach (var f in Model.Formations.OrderBy(x => x.Intitule))
+                {
+                    <tr>
+                        <td><a asp-controller="Formations" asp-action="Details" asp-route-id="@f.Id" class="fw-semibold">@f.Intitule</a></td>
+                        <td class="small">@(f.Categorie?.Nom ?? "—")</td>
+                        <td class="text-center">@f.Inscriptions.Count(i => i.Statut == StatutInscription.Validee)</td>
+                        <td class="text-center">@f.Inscriptions.Count(i => i.Statut == StatutInscription.EnAttente)</td>
+                        <td class="text-end">@Affichage.Prix(f.Prix)</td>
+                    </tr>
+                }
+                @if (Model.Formations.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Aucune formation pour le moment.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

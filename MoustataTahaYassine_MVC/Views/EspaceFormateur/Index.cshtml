@@ -1,0 +1,72 @@
+@model EspaceFormateurViewModel
+@{
+    ViewData["Title"] = "Mon espace formateur";
+}
+
+<div class="page-entete">
+    <div class="d-flex align-items-center gap-3">
+        <span class="avatar avatar-xl">@Affichage.Initiales(Model.Formateur.Prenom, Model.Formateur.Nom)</span>
+        <div>
+            <h1 class="page-titre mb-0">Bonjour @Model.Formateur.Prenom</h1>
+            <div class="text-muted">@Model.Formateur.Specialite</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card"><span class="icon-badge bg-primary-subtle text-primary"><i class="bi bi-journal-bookmark"></i></span><div><div class="stat-value">@Model.Formations.Count</div><div class="stat-label">Formations</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><span class="icon-badge bg-success-subtle text-success"><i class="bi bi-people"></i></span><div><div class="stat-value">@Model.TotalInscritsValides</div><div class="stat-label">Étudiants inscrits</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><span class="icon-badge bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></span><div><div class="stat-value">@Model.TotalEnAttente</div><div class="stat-label">En attente</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><span class="icon-badge bg-danger-subtle text-danger"><i class="bi bi-star-fill"></i></span><div><div class="stat-value">@(Model.NoteMoyenne?.ToString("0.0") ?? "—")</div><div class="stat-label">Note moyenne</div></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h2 class="h5 fw-bold mb-3">Mes formations</h2>
+        @if (Model.Formations.Count == 0)
+        {
+            <div class="etat-vide"><p class="text-muted mb-0">Aucune formation ne vous est encore attribuée.</p></div>
+        }
+        <div class="d-flex flex-column gap-3">
+            @foreach (var f in Model.Formations)
+            {
+                var taux = f.CapaciteMax == 0 ? 0 : Math.Min(100, 100 * f.NbInscrits / f.CapaciteMax);
+                <div class="panneau">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div>
+                            <a asp-controller="Formations" asp-action="Details" asp-route-id="@f.Id" class="fw-bold">@f.Intitule</a>
+                            <div class="small text-muted">@(f.Categorie ?? "Sans catégorie") · @f.Niveau.Nom() · @f.DureeEnHeures h</div>
+                        </div>
+                        <a asp-action="Inscrits" asp-route-id="@f.Id" class="btn btn-sm btn-primary align-self-start"><i class="bi bi-people me-1"></i>Voir les inscrits</a>
+                    </div>
+                    <div class="d-flex justify-content-between small mt-3 mb-1">
+                        <span>@f.NbInscrits / @f.CapaciteMax places occupées</span>
+                        <span>@(f.NoteMoyenne.HasValue ? $"★ {f.NoteMoyenne:0.0} ({f.NbAvis} avis)" : "Pas encore d'avis")</span>
+                    </div>
+                    <div class="progress" style="height:6px"><div class="progress-bar" style="width:@taux%"></div></div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h5 fw-bold mb-3">Prochaines sessions</h2>
+        <div class="panneau">
+            @if (Model.ProchainesSessions.Count == 0)
+            {
+                <p class="text-muted mb-0 small">Aucune session à venir.</p>
+            }
+            <ul class="liste-sessions compacte">
+                @foreach (var s in Model.ProchainesSessions)
+                {
+                    <li>
+                        <div class="date-bloc"><span class="jour">@s.DateDebut.ToString("dd")</span><span class="mois">@s.DateDebut.ToString("MMM")</span></div>
+                        <div>
+                            <div class="fw-semibold small">@s.Formation!.Intitule</div>
+                            <div class="small text-muted">@s.Titre · @s.DateDebut.ToString("HH'h'mm") · @s.Salle</div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

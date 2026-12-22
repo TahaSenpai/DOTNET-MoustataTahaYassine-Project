@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="FormaPro : plateforme de gestion d'un centre de formation professionnelle." />
     <title>@ViewData["Title"] - FormaPro</title>
     <script type="importmap"></script>
 
@@ -16,8 +17,12 @@
     <link rel="stylesheet" href="~/MoustataTahaYassine_MVC.styles.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
+    @{
+        var controleur = ViewContext.RouteData.Values["controller"]?.ToString();
+        string Actif(params string[] noms) => noms.Contains(controleur) ? "active" : "";
+    }
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
+        <nav class="navbar navbar-expand-xl navbar-dark app-navbar sticky-top">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
                     <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
@@ -28,13 +33,51 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menuPrincipal">
-                    <ul class="navbar-nav me-auto ms-lg-4">
+                    <ul class="navbar-nav me-auto ms-xl-4">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door me-1"></i>Accueil</a>
+                            <a class="nav-link @Actif("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door me-1"></i>Accueil</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Privacy"><i class="bi bi-shield-check me-1"></i>Confidentialité</a>
+                            <a class="nav-link @(controleur == "Formations" && ViewContext.RouteData.Values["action"]?.ToString() != "Gestion" ? "active" : "")"
+                               asp-controller="Formations" asp-action="Index"><i class="bi bi-grid me-1"></i>Catalogue</a>
                         </li>
+
+                        @if (User.IsInRole("Etudiant"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Actif("Inscriptions")" asp-controller="Inscriptions" asp-action="MesInscriptions"><i class="bi bi-card-checklist me-1"></i>Mes inscriptions</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Formateur"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Actif("EspaceFormateur")" asp-controller="EspaceFormateur" asp-action="Index"><i class="bi bi-easel me-1"></i>Mon espace</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Actif("Dashboard")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-1"></i>Tableau de bord</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @Actif("Categories", "Formateurs", "Etudiants", "Inscriptions", "Sessions", "Chat")
+                                          @(controleur == "Formations" && ViewContext.RouteData.Values["action"]?.ToString() == "Gestion" ? "active" : "")"
+                                   href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-gear me-1"></i>Administration
+                                </a>
+                                <ul class="dropdown-menu shadow border-0">
+                                    <li><a class="dropdown-item" asp-controller="Formations" asp-action="Gestion"><i class="bi bi-journal-bookmark me-2"></i>Formations</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags me-2"></i>Catégories</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Formateurs" asp-action="Index"><i class="bi bi-person-video3 me-2"></i>Formateurs</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Etudiants" asp-action="Index"><i class="bi bi-people me-2"></i>Étudiants</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Inscriptions" asp-action="Index"><i class="bi bi-card-checklist me-2"></i>Inscriptions</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Chat" asp-action="Index"><i class="bi bi-robot me-2"></i>Conversations du chatbot</a></li>
+                                </ul>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
@@ -55,6 +98,14 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
                 </div>
             }
+            @if (TempData["Erreur"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <div>@TempData["Erreur"]</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            }
             @RenderBody()
         </div>
     </main>
@@ -65,13 +116,36 @@
                 <i class="bi bi-mortarboard-fill text-primary"></i>
                 <span><strong>FormaPro</strong> &middot; Plateforme de gestion d'un centre de formation</span>
             </div>
-            <div class="small">&copy; 2026 Moustata Taha Yassine &middot; ASP.NET Core MVC</div>
+            <div class="small d-flex gap-3">
+                <a asp-controller="Home" asp-action="Privacy" class="text-muted">Confidentialité</a>
+                <span>&copy; 2026 Moustata Taha Yassine &middot; ASP.NET Core MVC</span>
+            </div>
         </div>
     </footer>
+
+    @* Fenêtre de confirmation réutilisée par tous les formulaires qui ont l'attribut data-confirm (voir site.js) *@
+    <div class="modal fade" id="modalConfirmation" tabindex="-1" aria-labelledby="modalConfirmationTitre" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-body text-center p-4">
+                    <span class="icon-badge icon-badge-lg bg-danger-subtle text-danger mb-3"><i class="bi bi-exclamation-triangle"></i></span>
+                    <h5 class="fw-bold" id="modalConfirmationTitre">Confirmer l'action</h5>
+                    <p class="text-muted mb-0" id="modalConfirmationTexte"></p>
+                </div>
+                <div class="modal-footer border-0 justify-content-center pb-4 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger px-4" id="modalConfirmationOk">Confirmer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_ChatWidget" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

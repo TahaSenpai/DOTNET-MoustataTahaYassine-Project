@@ -1,0 +1,56 @@
+@model SessionFormViewModel
+@{
+    var creation = Model.Id == 0;
+    ViewData["Title"] = creation ? "Planifier une session" : "Modifier la session";
+}
+
+<div class="page-entete">
+    <div>
+        <h1 class="page-titre">@ViewData["Title"]</h1>
+        <p class="text-muted mb-0">Formation : <strong>@Model.FormationIntitule</strong></p>
+    </div>
+    <a asp-controller="Formations" asp-action="Details" asp-route-id="@Model.FormationId" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<div class="panneau" style="max-width:760px">
+    <form asp-action="Enregistrer" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="FormationId" />
+        <input type="hidden" asp-for="FormationIntitule" />
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Titre" class="form-label"></label>
+                <input asp-for="Titre" class="form-control" placeholder="Ex. : Atelier pratique" />
+                <span asp-validation-for="Titre" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Salle" class="form-label"></label>
+                <input asp-for="Salle" class="form-control" placeholder="Ex. : Salle A1" />
+                <span asp-validation-for="Salle" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DateDebut" class="form-label"></label>
+                <input asp-for="DateDebut" type="datetime-local" class="form-control" />
+                <span asp-validation-for="DateDebut" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DateFin" class="form-label"></label>
+                <input asp-for="DateFin" type="datetime-local" class="form-control" />
+                <span asp-validation-for="DateFin" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="form-text mt-2"><i class="bi bi-info-circle me-1"></i>Une salle ne peut pas accueillir deux sessions qui se chevauchent.</div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Enregistrer</button>
+            <a asp-controller="Formations" asp-action="Details" asp-route-id="@Model.FormationId" class="btn btn-light">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

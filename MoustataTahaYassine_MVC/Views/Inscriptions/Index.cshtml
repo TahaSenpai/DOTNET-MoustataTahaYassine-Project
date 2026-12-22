@@ -1,0 +1,96 @@
+@model InscriptionsAdminViewModel
+@{
+    ViewData["Title"] = "Inscriptions";
+    var retour = Context.Request.Path + Context.Request.QueryString;
+    var total = Model.ParStatut.Values.Sum();
+
+    // Lien d'un onglet : garde les filtres, change le statut, revient à la page 1
+    string LienStatut(StatutInscription? statut) =>
+        Url.Action("Index", new { Statut = statut, Model.FormationId, Model.Recherche })!;
+}
+
+<div class="page-entete">
+    <div>
+        <h1 class="page-titre">Inscriptions</h1>
+        <p class="text-muted mb-0">Validez ou refusez les demandes des étudiants.</p>
+    </div>
+</div>
+
+<ul class="nav nav-pills onglets-statut mb-3">
+    <li class="nav-item"><a class="nav-link @(Model.Statut == null ? "active" : "")" href="@LienStatut(null)">Toutes <span class="badge rounded-pill text-bg-light">@total</span></a></li>
+    @foreach (var s in Enum.GetValues<StatutInscription>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.Statut == s ? "active" : "")" href="@LienStatut(s)">
+                @s.Nom() <span class="badge rounded-pill text-bg-@s.CouleurStatut()">@(Model.ParStatut.GetValueOrDefault(s))</span>
+            </a>
+        </li>
+    }
+</ul>
+
+<form method="get" asp-action="Index" class="filtres-barre" data-auto-submit role="search">
+    <input type="hidden" asp-for="Statut" />
+    <div class="row g-2">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input asp-for="Recherche" class="form-control" placeholder="Nom ou email de l'étudiant…" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <select asp-for="FormationId" class="form-select" asp-items="@(new SelectList(Model.Formations, "Id", "Intitule"))" aria-label="Formation">
+                <option value="">Toutes les formations</option>
+            </select>
+        </div>
+    </div>
+</form>
+
+<div class="panneau p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-app">
+            <thead>
+                <tr><th>Étudiant</th><th>Formation</th><th>Date</th><th>Statut</th><th class="text-end">Décision</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var i in Model.Inscriptions.Elements)
+                {
+                    var etudiant = i.Etudiant!;
+                    var formation = i.Formation!;
+                    <tr>
+                        <td>
+                            <a asp-controller="Etudiants" asp-action="Details" asp-route-id="@i.EtudiantId" class="fw-semibold">@etudiant.Prenom @etudiant.Nom</a>
+                            <div class="small text-muted">@etudiant.Email</div>
+                        </td>
+                        <td><a asp-controller="Formations" asp-action="Details" asp-route-id="@i.FormationId">@formation.Intitule</a></td>
+                        <td class="small text-nowrap">@i.DateInscription.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><partial name="_StatutBadge" model="i.Statut" /></td>
+                        <td class="text-end text-nowrap">
+                            @foreach (var (cible, icone, couleur, titre) in new[]
+                            {
+                                (StatutInscription.Validee, "check-lg", "success", "Valider"),
+                                (StatutInscription.Refusee, "x-lg", "danger", "Refuser"),
+                                (StatutInscription.EnAttente, "arrow-counterclockwise", "secondary", "Remettre en attente")
+                            })
+                            {
+                                if (cible == i.Statut) continue;
+                                <form asp-action="ChangerStatut" method="post" class="d-inline"
+                                      data-confirm="@titre l'inscription de @etudiant.Prenom @etudiant.Nom à « @formation.Intitule » ?"
+                                      data-confirm-class="btn-@couleur" data-confirm-bouton="@titre">
+                                    <input type="hidden" name="id" value="@i.Id" />
+                                    <input type="hidden" name="statut" value="@cible" />
+                                    <input type="hidden" name="retour" value="@retour" />
+                                    <button type="submit" class="btn btn-sm btn-outline-@couleur" title="@titre"><i class="bi bi-@icone"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Inscriptions.Elements.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-5">Aucune inscription ne correspond.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pagination" model="(Model.Inscriptions.Page, Model.Inscriptions.NbPages, Model.Inscriptions.Total)" />

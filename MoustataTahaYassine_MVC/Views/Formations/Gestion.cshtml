@@ -1,0 +1,83 @@
+@model CatalogueViewModel
+@{
+    ViewData["Title"] = "Gestion des formations";
+}
+
+<div class="page-entete">
+    <div>
+        <h1 class="page-titre">Formations</h1>
+        <p class="text-muted mb-0">@Model.Formations.Total formation(s) au catalogue</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle formation</a>
+</div>
+
+<form method="get" asp-action="Gestion" class="filtres-barre" data-auto-submit role="search">
+    <div class="row g-2">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input asp-for="Recherche" class="form-control" placeholder="Rechercher une formation ou un formateur…" />
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <select asp-for="CategorieId" class="form-select" aria-label="Catégorie" asp-items="@(new SelectList(Model.Categories, "Id", "Nom"))">
+                <option value="">Toutes les catégories</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <select asp-for="Niveau" class="form-select" aria-label="Niveau" asp-items="Html.GetEnumSelectList<NiveauFormation>()">
+                <option value="">Tous niveaux</option>
+            </select>
+        </div>
+    </div>
+</form>
+
+<div class="panneau p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-app">
+            <thead>
+                <tr>
+                    <th>Formation</th>
+                    <th>Formateur</th>
+                    <th class="text-center">Durée</th>
+                    <th class="text-end">Prix</th>
+                    <th style="min-width:140px">Remplissage</th>
+                    <th class="text-center">Note</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model.Formations.Elements)
+                {
+                    var taux = f.CapaciteMax == 0 ? 0 : Math.Min(100, 100 * f.NbInscrits / f.CapaciteMax);
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@f.Id" class="fw-semibold">@f.Intitule</a>
+                            <div class="small text-muted">@(f.Categorie ?? "Sans catégorie") · @f.Niveau.Nom()</div>
+                        </td>
+                        <td class="small">@f.Formateur</td>
+                        <td class="text-center small">@f.DureeEnHeures h</td>
+                        <td class="text-end fw-semibold">@Affichage.Prix(f.Prix)</td>
+                        <td>
+                            <div class="small mb-1">@f.NbInscrits / @f.CapaciteMax</div>
+                            <div class="progress" style="height:6px"><div class="progress-bar @(taux >= 100 ? "bg-danger" : taux >= 80 ? "bg-warning" : "")" style="width:@taux%"></div></div>
+                        </td>
+                        <td class="text-center small">@(f.NoteMoyenne.HasValue ? f.NoteMoyenne.Value.ToString("0.0") + " ★" : "—")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="Sessions" asp-action="Create" asp-route-formationId="@f.Id" class="btn btn-sm btn-light" title="Planifier une session"><i class="bi bi-calendar-plus"></i></a>
+                            <a asp-action="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-light" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@f.Id" method="post" class="d-inline" data-confirm="Supprimer la formation « @f.Intitule » ?">
+                                <button type="submit" class="btn btn-sm btn-light text-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Formations.Elements.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5">Aucune formation.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pagination" model="(Model.Formations.Page, Model.Formations.NbPages, Model.Formations.Total)" />

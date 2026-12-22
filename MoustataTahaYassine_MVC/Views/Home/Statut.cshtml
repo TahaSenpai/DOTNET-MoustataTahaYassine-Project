@@ -1,0 +1,22 @@
+@model int
+@{
+    var (titre, texte, icone) = Model switch
+    {
+        404 => ("Page introuvable", "La page que vous cherchez n'existe pas ou a été déplacée.", "signpost-split"),
+        403 => ("Accès refusé", "Vous n'avez pas les droits nécessaires pour voir cette page.", "shield-x"),
+        429 => ("Trop de requêtes", "Merci de patienter quelques instants avant de réessayer.", "hourglass-split"),
+        _ => ("Une erreur est survenue", "Le serveur n'a pas pu traiter votre demande.", "exclamation-octagon")
+    };
+    ViewData["Title"] = titre;
+}
+
+<div class="text-center py-5">
+    <div class="code-erreur">@Model</div>
+    <span class="icon-badge icon-badge-xl bg-primary-subtle text-primary"><i class="bi bi-@icone"></i></span>
+    <h1 class="fw-bold mt-4">@titre</h1>
+    <p class="lead text-muted">@texte</p>
+    <div class="d-flex justify-content-center gap-2 mt-3">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary"><i class="bi bi-house-door me-2"></i>Accueil</a>
+        <a asp-controller="Formations" asp-action="Index" class="btn btn-outline-primary">Catalogue</a>
+    </div>
+</div>
