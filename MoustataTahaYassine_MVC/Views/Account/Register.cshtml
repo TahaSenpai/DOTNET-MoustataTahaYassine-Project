@@ -1,0 +1,107 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card auth-card-wide row g-0">
+        <div class="col-lg-4 auth-side d-none d-lg-flex">
+            <div>
+                <span class="brand-logo brand-logo-lg"><i class="bi bi-mortarboard-fill"></i></span>
+                <h3 class="mt-4 fw-bold">Rejoignez FormaPro</h3>
+                <p class="opacity-75">Créez votre compte étudiant en une minute et inscrivez-vous à nos formations.</p>
+                <ul class="list-unstyled mt-4 small">
+                    <li class="mb-2"><i class="bi bi-check2-circle me-2"></i>Inscription gratuite</li>
+                    <li class="mb-2"><i class="bi bi-check2-circle me-2"></i>Formations encadrées par des experts</li>
+                    <li><i class="bi bi-check2-circle me-2"></i>Suivi en temps réel</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-8 p-4 p-md-5">
+            <h2 class="fw-bold mb-1">Créer un compte étudiant</h2>
+            <p class="text-muted mb-4">Tous les champs sont obligatoires.</p>
+
+            <form asp-action="Register" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Nom" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input asp-for="Nom" class="form-control" placeholder="Votre nom" />
+                        </div>
+                        <span asp-validation-for="Nom" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Prenom" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input asp-for="Prenom" class="form-control" placeholder="Votre prénom" />
+                        </div>
+                        <span asp-validation-for="Prenom" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Email" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control" autocomplete="username" placeholder="exemple@mail.com" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Telephone" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="Telephone" class="form-control" placeholder="06 12 34 56 78" />
+                        </div>
+                        <span asp-validation-for="Telephone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DateNaissance" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                            <input asp-for="DateNaissance" class="form-control" />
+                        </div>
+                        <span asp-validation-for="DateNaissance" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Password" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="••••••••" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="••••••••" />
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-text mt-2"><i class="bi bi-info-circle me-1"></i>8 caractères minimum, avec au moins une majuscule et un chiffre.</div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">
+                    <i class="bi bi-person-plus me-2"></i>Créer mon compte
+                </button>
+            </form>
+
+            <p class="text-center text-muted mt-4 mb-0">
+                Déjà inscrit ?
+                <a asp-action="Login" class="fw-semibold">Se connecter</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
