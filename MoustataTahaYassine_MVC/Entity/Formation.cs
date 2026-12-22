@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace MoustataTahaYassine_MVC.Models;
+namespace MoustataTahaYassine_MVC.Entity;
 
 public class Formation
 {
@@ -26,9 +26,27 @@ public class Formation
     [DataType(DataType.Currency)]
     public decimal Prix { get; set; }
 
+    [Display(Name = "Niveau")]
+    public NiveauFormation Niveau { get; set; } = NiveauFormation.Debutant;
+
+    // Nombre maximum d'étudiants inscrits (inscriptions en attente ou validées).
+    [Range(1, 500, ErrorMessage = "La capacité doit être entre 1 et 500 places")]
+    [Display(Name = "Capacité (places)")]
+    public int CapaciteMax { get; set; } = 20;
+
+    [Display(Name = "Date de création")]
+    public DateTime DateCreation { get; set; } = DateTime.Now;
+
     [Display(Name = "Formateur")]
     public int FormateurId { get; set; }
     public Formateur? Formateur { get; set; }
 
+    // Une formation peut ne pas avoir de catégorie (« Sans catégorie »).
+    [Display(Name = "Catégorie")]
+    public int? CategorieId { get; set; }
+    public Categorie? Categorie { get; set; }
+
     public List<Inscription> Inscriptions { get; set; } = new();
+    public List<Session> Sessions { get; set; } = new();
+    public List<Evaluation> Evaluations { get; set; } = new();
 }

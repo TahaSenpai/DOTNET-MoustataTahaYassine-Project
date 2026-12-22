@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MoustataTahaYassine_MVC.Models;
+namespace MoustataTahaYassine_MVC.Entity;
 
 // Liste fermée des statuts possibles d'une inscription.
 // Stockée en texte dans la base (voir AppDbContext.OnModelCreating).

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
-namespace MoustataTahaYassine_MVC.Models;
+namespace MoustataTahaYassine_MVC.Entity;
 
 // Un étudiant ne peut s'inscrire qu'une seule fois à une même formation.
 [Index(nameof(EtudiantId), nameof(FormationId), IsUnique = true)]

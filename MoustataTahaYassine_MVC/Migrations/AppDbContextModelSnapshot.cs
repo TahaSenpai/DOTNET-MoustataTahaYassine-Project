@@ -220,7 +220,64 @@ namespace MoustataTahaYassine_MVC.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Etudiant", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Categorie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Icone")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nom")
+                        .IsUnique();
+
+                    b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateDernierMessage")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Titre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Conversations");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Etudiant", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -265,7 +322,41 @@ namespace MoustataTahaYassine_MVC.Migrations
                     b.ToTable("Etudiants");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Formateur", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Evaluation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Commentaire")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("DateEvaluation")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EtudiantId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FormationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Note")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FormationId");
+
+                    b.HasIndex("EtudiantId", "FormationId")
+                        .IsUnique();
+
+                    b.ToTable("Evaluations");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Formateur", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -308,13 +399,22 @@ namespace MoustataTahaYassine_MVC.Migrations
                     b.ToTable("Formateurs");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Formation", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Formation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CapaciteMax")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CategorieId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -332,17 +432,24 @@ namespace MoustataTahaYassine_MVC.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Niveau")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<decimal>("Prix")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategorieId");
 
                     b.HasIndex("FormateurId");
 
                     b.ToTable("Formations");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Inscription", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Inscription", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -372,6 +479,75 @@ namespace MoustataTahaYassine_MVC.Migrations
                         .IsUnique();
 
                     b.ToTable("Inscriptions");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.MessageChat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Contenu")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("DateEnvoi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.ToTable("MessagesChat");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Session", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateDebut")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateFin")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FormationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Salle")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Titre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FormationId");
+
+                    b.ToTable("Sessions");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -425,7 +601,17 @@ namespace MoustataTahaYassine_MVC.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Etudiant", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Conversation", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Etudiant", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
                         .WithMany()
@@ -435,7 +621,26 @@ namespace MoustataTahaYassine_MVC.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Formateur", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Evaluation", b =>
+                {
+                    b.HasOne("MoustataTahaYassine_MVC.Entity.Etudiant", "Etudiant")
+                        .WithMany("Evaluations")
+                        .HasForeignKey("EtudiantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MoustataTahaYassine_MVC.Entity.Formation", "Formation")
+                        .WithMany("Evaluations")
+                        .HasForeignKey("FormationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Etudiant");
+
+                    b.Navigation("Formation");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Formateur", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
                         .WithMany()
@@ -445,26 +650,33 @@ namespace MoustataTahaYassine_MVC.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Formation", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Formation", b =>
                 {
-                    b.HasOne("MoustataTahaYassine_MVC.Models.Formateur", "Formateur")
+                    b.HasOne("MoustataTahaYassine_MVC.Entity.Categorie", "Categorie")
+                        .WithMany("Formations")
+                        .HasForeignKey("CategorieId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("MoustataTahaYassine_MVC.Entity.Formateur", "Formateur")
                         .WithMany("Formations")
                         .HasForeignKey("FormateurId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Categorie");
+
                     b.Navigation("Formateur");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Inscription", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Inscription", b =>
                 {
-                    b.HasOne("MoustataTahaYassine_MVC.Models.Etudiant", "Etudiant")
+                    b.HasOne("MoustataTahaYassine_MVC.Entity.Etudiant", "Etudiant")
                         .WithMany("Inscriptions")
                         .HasForeignKey("EtudiantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MoustataTahaYassine_MVC.Models.Formation", "Formation")
+                    b.HasOne("MoustataTahaYassine_MVC.Entity.Formation", "Formation")
                         .WithMany("Inscriptions")
                         .HasForeignKey("FormationId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -475,19 +687,57 @@ namespace MoustataTahaYassine_MVC.Migrations
                     b.Navigation("Formation");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Etudiant", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.MessageChat", b =>
                 {
-                    b.Navigation("Inscriptions");
+                    b.HasOne("MoustataTahaYassine_MVC.Entity.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Formateur", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Session", b =>
+                {
+                    b.HasOne("MoustataTahaYassine_MVC.Entity.Formation", "Formation")
+                        .WithMany("Sessions")
+                        .HasForeignKey("FormationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Formation");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Categorie", b =>
                 {
                     b.Navigation("Formations");
                 });
 
-            modelBuilder.Entity("MoustataTahaYassine_MVC.Models.Formation", b =>
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Conversation", b =>
                 {
+                    b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Etudiant", b =>
+                {
+                    b.Navigation("Evaluations");
+
                     b.Navigation("Inscriptions");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Formateur", b =>
+                {
+                    b.Navigation("Formations");
+                });
+
+            modelBuilder.Entity("MoustataTahaYassine_MVC.Entity.Formation", b =>
+                {
+                    b.Navigation("Evaluations");
+
+                    b.Navigation("Inscriptions");
+
+                    b.Navigation("Sessions");
                 });
 #pragma warning restore 612, 618
         }

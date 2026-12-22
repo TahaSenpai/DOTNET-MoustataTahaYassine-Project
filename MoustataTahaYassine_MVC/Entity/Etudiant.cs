@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using MoustataTahaYassine_MVC.Models;
 
-namespace MoustataTahaYassine_MVC.Models;
+namespace MoustataTahaYassine_MVC.Entity;
 
 [Index(nameof(Email), IsUnique = true)]
 [Index(nameof(UserId), IsUnique = true)] // un compte = un seul profil
@@ -33,6 +34,7 @@ public class Etudiant
     [DataType(DataType.Date)]
     [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
     [Display(Name = "Date de naissance")]
+    [AgeMinimum(16)]
     public DateTime DateNaissance { get; set; }
 
     // Lien vers le compte de connexion (table AspNetUsers d'Identity).
@@ -41,4 +43,5 @@ public class Etudiant
     public IdentityUser? User { get; set; }
 
     public List<Inscription> Inscriptions { get; set; } = new();
+    public List<Evaluation> Evaluations { get; set; } = new();
 }

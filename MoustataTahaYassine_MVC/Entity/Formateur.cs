@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
-namespace MoustataTahaYassine_MVC.Models;
+namespace MoustataTahaYassine_MVC.Entity;
 
 [Index(nameof(Email), IsUnique = true)]
 [Index(nameof(UserId), IsUnique = true)] // un compte = un seul profil
