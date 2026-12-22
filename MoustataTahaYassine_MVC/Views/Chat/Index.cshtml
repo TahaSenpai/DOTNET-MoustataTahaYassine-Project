@@ -1,0 +1,83 @@
+@model ConversationsIndexViewModel
+@{
+    ViewData["Title"] = "Conversations du chatbot";
+    var iaConnectee = ViewData["IAConnectee"] is true;
+}
+
+<div class="page-entete">
+    <div>
+        <h1 class="page-titre">Conversations du chatbot</h1>
+        <p class="text-muted mb-0">Historique des échanges entre les visiteurs et l'assistant « Forma ».</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="kpi">
+            <div class="kpi-label"><i class="bi bi-plug me-1"></i>Azure OpenAI</div>
+            <div class="kpi-valeur fs-5">
+                @if (iaConnectee)
+                {
+                    <span class="text-success"><i class="bi bi-circle-fill small me-1"></i>Connecté</span>
+                }
+                else
+                {
+                    <span class="text-warning"><i class="bi bi-circle-fill small me-1"></i>Mode hors ligne</span>
+                }
+            </div>
+            <div class="kpi-aide">@(iaConnectee ? "Les réponses sont générées par le modèle." : "Configurez la clé dans les User Secrets (voir README).")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi">
+            <div class="kpi-label"><i class="bi bi-chat-left-text me-1"></i>Messages échangés</div>
+            <div class="kpi-valeur">@Model.TotalMessages</div>
+            <div class="kpi-aide">@Model.Conversations.Total conversation(s)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi">
+            <div class="kpi-label"><i class="bi bi-stars me-1"></i>Réponses générées par l'IA</div>
+            <div class="kpi-valeur">@Model.ReponsesIA</div>
+            <div class="kpi-aide">Les autres viennent du mode hors ligne</div>
+        </div>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="filtres-barre" role="search">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input asp-for="Recherche" class="form-control" placeholder="Rechercher dans les messages, un titre ou un email…" />
+        <button class="btn btn-primary" type="submit">Rechercher</button>
+    </div>
+</form>
+
+<div class="panneau p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-app">
+            <thead><tr><th>Conversation</th><th>Utilisateur</th><th class="text-center">Messages</th><th>Dernier message</th><th class="text-end"></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Conversations.Elements)
+                {
+                    <tr>
+                        <td><a asp-action="Conversation" asp-route-id="@c.Id" class="fw-semibold">@c.Titre</a></td>
+                        <td class="small">@(c.Utilisateur ?? "Visiteur anonyme")</td>
+                        <td class="text-center">@c.NbMessages</td>
+                        <td class="small text-muted text-nowrap">@c.DateDernierMessage.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Conversation" asp-route-id="@c.Id" class="btn btn-sm btn-light" title="Lire"><i class="bi bi-eye"></i></a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" data-confirm="Supprimer cette conversation et ses messages ?">
+                                <button type="submit" class="btn btn-sm btn-light text-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Conversations.Elements.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-5">Aucune conversation pour le moment. Essayez l'assistant en bas à droite !</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pagination" model="(Model.Conversations.Page, Model.Conversations.NbPages, Model.Conversations.Total)" />

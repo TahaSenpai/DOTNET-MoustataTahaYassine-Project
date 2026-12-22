@@ -1,0 +1,42 @@
+@* Widget du chatbot, présent sur toutes les pages (logique dans wwwroot/js/chatbot.js) *@
+@inject MoustataTahaYassine_MVC.Services.Chatbot.IAssistantIA AssistantIA
+<div id="chatbot" class="chatbot" data-url-envoyer="@Url.Action("Envoyer", "Chat")" data-url-historique="@Url.Action("Historique", "Chat")"
+     data-utilisateur="@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "")">
+    @Html.AntiForgeryToken()
+
+    <button type="button" class="chatbot-bouton" id="chatbotOuvrir" aria-label="Ouvrir l'assistant" aria-expanded="false" aria-controls="chatbotFenetre">
+        <i class="bi bi-chat-dots-fill icone-ouvrir"></i>
+        <i class="bi bi-x-lg icone-fermer"></i>
+    </button>
+
+    <section class="chatbot-fenetre" id="chatbotFenetre" aria-label="Assistant FormaPro" hidden>
+        <header class="chatbot-entete">
+            <span class="chatbot-avatar"><i class="bi bi-robot"></i></span>
+            <div class="flex-grow-1">
+                <div class="fw-semibold">Forma, votre assistant</div>
+                <div class="small opacity-75"><span class="chatbot-pastille"></span>@(AssistantIA.EstDisponible ? "En ligne · propulsé par Azure OpenAI" : "En ligne · réponses automatiques")</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-link text-white" id="chatbotNouveau" title="Nouvelle conversation" aria-label="Nouvelle conversation">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+        </header>
+
+        <div class="chatbot-messages" id="chatbotMessages" aria-live="polite">
+            <div class="chatbot-msg assistant">
+                Bonjour ! Je suis <strong>Forma</strong>. Posez-moi vos questions sur nos formations, leurs prix, leurs dates ou les inscriptions.
+            </div>
+            <div class="chatbot-suggestions" id="chatbotSuggestions">
+                <button type="button">Quelles formations proposez-vous ?</button>
+                <button type="button">Je débute, que me conseillez-vous ?</button>
+                <button type="button">Comment m'inscrire ?</button>
+                <button type="button">Quelles sont les prochaines sessions ?</button>
+            </div>
+        </div>
+
+        <form class="chatbot-saisie" id="chatbotForm" autocomplete="off">
+            <label for="chatbotTexte" class="visually-hidden">Votre message</label>
+            <textarea id="chatbotTexte" rows="1" maxlength="1000" placeholder="Écrivez votre question…" required></textarea>
+            <button type="submit" class="btn btn-primary" aria-label="Envoyer"><i class="bi bi-send-fill"></i></button>
+        </form>
+    </section>
+</div>
