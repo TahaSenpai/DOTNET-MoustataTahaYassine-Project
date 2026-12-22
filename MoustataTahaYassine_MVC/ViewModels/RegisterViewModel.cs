@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using MoustataTahaYassine_MVC.Models;
 
 namespace MoustataTahaYassine_MVC.ViewModels;
 
@@ -30,6 +31,7 @@ public class RegisterViewModel
     [Required(ErrorMessage = "La date de naissance est obligatoire")]
     [DataType(DataType.Date)]
     [Display(Name = "Date de naissance")]
+    [AgeMinimum(16)]
     public DateTime? DateNaissance { get; set; }
 
     [Required(ErrorMessage = "Le mot de passe est obligatoire")]
