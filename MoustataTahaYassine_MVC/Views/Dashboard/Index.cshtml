@@ -136,14 +136,14 @@
         (function () {
             if (!window.Chart) return;
             Chart.defaults.font.family = "Inter, system-ui, sans-serif";
-            Chart.defaults.color = "#6b7280";
-            const violet = "#4f46e5";
+            Chart.defaults.color = "#646b50";
+            const olive = "#606c38";
 
             new Chart(document.getElementById("graphMois"), {
                 type: "bar",
                 data: {
                     labels: @Html.Raw(Json(Model.MoisLabels)),
-                    datasets: [{ label: "Inscriptions", data: @Html.Raw(Json(Model.InscriptionsParMois)), backgroundColor: violet, borderRadius: 8, maxBarThickness: 46 }]
+                    datasets: [{ label: "Inscriptions", data: @Html.Raw(Json(Model.InscriptionsParMois)), backgroundColor: olive, borderRadius: 8, maxBarThickness: 46 }]
                 },
                 options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
             });
@@ -152,7 +152,7 @@
                 type: "doughnut",
                 data: {
                     labels: @Html.Raw(Json(Model.StatutsLabels)),
-                    datasets: [{ data: @Html.Raw(Json(Model.StatutsValeurs)), backgroundColor: ["#f59e0b", "#10b981", "#ef4444", "#9ca3af"], borderWidth: 2, borderColor: "#fff" }]
+                    datasets: [{ data: @Html.Raw(Json(Model.StatutsValeurs)), backgroundColor: ["#dda15e", "#606c38", "#bc6c25", "#283618"], borderWidth: 2, borderColor: "#fff" }]
                 },
                 options: { maintainAspectRatio: false, cutout: "65%", plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 14 } } } }
             });
@@ -161,7 +161,7 @@
                 type: "bar",
                 data: {
                     labels: @Html.Raw(Json(Model.CategoriesLabels)),
-                    datasets: [{ label: "Formations", data: @Html.Raw(Json(Model.CategoriesValeurs)), backgroundColor: "#a855f7", borderRadius: 6, maxBarThickness: 22 }]
+                    datasets: [{ label: "Formations", data: @Html.Raw(Json(Model.CategoriesValeurs)), backgroundColor: "#bc6c25", borderRadius: 6, maxBarThickness: 22 }]
                 },
                 options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } } }
             });
