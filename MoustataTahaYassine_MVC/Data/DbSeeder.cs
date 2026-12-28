@@ -1,12 +1,12 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MoustataTahaYassine_MVC.Entity;
+using MoustataTahaYassine_MVC.Services;
 
 namespace MoustataTahaYassine_MVC.Data;
 
 // Exécuté au démarrage de l'application (voir Program.cs) :
 // 1. met la base à jour (migrations),
-// 2. crée les 3 rôles et le compte Admin,
+// 2. crée le compte Admin,
 // 3. en Développement uniquement, remplit une base vide avec des données de démonstration.
 public static class DbSeeder
 {
@@ -18,56 +18,38 @@ public static class DbSeeder
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.MigrateAsync();
 
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var comptes = scope.ServiceProvider.GetRequiredService<ICompteService>();
 
-        // 1. Les rôles
-        foreach (var role in Roles.Tous)
-        {
-            if (!await roleManager.RoleExistsAsync(role))
-            {
-                await roleManager.CreateAsync(new IdentityRole(role));
-            }
-        }
-
-        // 2. Le compte Admin (identifiants dans appsettings.Development.json, section "SeedAdmin")
+        // 1. Le compte Admin (identifiants dans appsettings.Development.json, section "SeedAdmin")
         var adminEmail = config["SeedAdmin:Email"];
         var adminPassword = config["SeedAdmin:Password"];
         if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
         {
-            await CreerCompteAsync(userManager, adminEmail, adminPassword, Roles.Admin);
+            await CreerCompteAsync(db, comptes, adminEmail, adminPassword, Roles.Admin);
         }
 
-        // 3. Données de démonstration
+        // 2. Données de démonstration
         if (env.IsDevelopment() && config.GetValue<bool>("DemoData:Active") && !await db.Formations.AnyAsync())
         {
-            await SeedDemoAsync(db, userManager, config);
+            await SeedDemoAsync(db, comptes, config);
         }
     }
 
-    private static async Task<IdentityUser> CreerCompteAsync(UserManager<IdentityUser> userManager,
+    private static async Task<Utilisateur> CreerCompteAsync(AppDbContext db, ICompteService comptes,
         string email, string motDePasse, string role)
     {
-        var user = await userManager.FindByEmailAsync(email);
-        if (user == null)
+        var existant = await db.Utilisateurs.FirstOrDefaultAsync(u => u.Email == email);
+        if (existant != null)
         {
-            user = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
-            var resultat = await userManager.CreateAsync(user, motDePasse);
-            if (!resultat.Succeeded)
-            {
-                var erreurs = string.Join(", ", resultat.Errors.Select(e => e.Description));
-                throw new InvalidOperationException($"Création du compte {email} impossible : {erreurs}");
-            }
+            return existant;
         }
 
-        if (!await userManager.IsInRoleAsync(user, role))
-        {
-            await userManager.AddToRoleAsync(user, role);
-        }
-        return user;
+        var (user, erreurs) = await comptes.CreerAsync(email, motDePasse, role);
+        return user ?? throw new InvalidOperationException(
+            $"Création du compte {email} impossible : {string.Join(" ", erreurs)}");
     }
 
-    private static async Task SeedDemoAsync(AppDbContext db, UserManager<IdentityUser> userManager, IConfiguration config)
+    private static async Task SeedDemoAsync(AppDbContext db, ICompteService comptes, IConfiguration config)
     {
         var aleatoire = new Random(2026); // graine fixe : mêmes données à chaque création de la base
         var maintenant = DateTime.Now;
@@ -86,7 +68,7 @@ public static class DbSeeder
         async Task<Formateur> NouveauFormateur(string prenom, string nom, string specialite)
         {
             var email = $"{Simplifier(prenom)}.{Simplifier(nom)}@formation.local";
-            var user = await CreerCompteAsync(userManager, email, motDePasseFormateur, Roles.Formateur);
+            var user = await CreerCompteAsync(db, comptes, email, motDePasseFormateur, Roles.Formateur);
             var f = new Formateur { Prenom = prenom, Nom = nom, Email = email, Specialite = specialite, UserId = user.Id };
             db.Formateurs.Add(f);
             return f;
@@ -171,7 +153,7 @@ public static class DbSeeder
         var mdpTest = config["DemoData:EtudiantPassword"];
         if (!string.IsNullOrWhiteSpace(emailTest) && !string.IsNullOrWhiteSpace(mdpTest))
         {
-            var userTest = await CreerCompteAsync(userManager, emailTest, mdpTest, Roles.Etudiant);
+            var userTest = await CreerCompteAsync(db, comptes, emailTest, mdpTest, Roles.Etudiant);
             var test = await db.Etudiants.FirstOrDefaultAsync(e => e.UserId == userTest.Id || e.Email == emailTest);
             if (test == null)
             {

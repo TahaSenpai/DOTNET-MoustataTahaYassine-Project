@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using MoustataTahaYassine_MVC.Models;
@@ -37,10 +36,10 @@ public class Etudiant
     [AgeMinimum(16)]
     public DateTime DateNaissance { get; set; }
 
-    // Lien vers le compte de connexion (table AspNetUsers d'Identity).
+    // Lien vers le compte de connexion (table Utilisateurs).
     // Permet de savoir quel étudiant est connecté.
     public string? UserId { get; set; }
-    public IdentityUser? User { get; set; }
+    public Utilisateur? User { get; set; }
 
     public List<Inscription> Inscriptions { get; set; } = new();
     public List<Evaluation> Evaluations { get; set; } = new();

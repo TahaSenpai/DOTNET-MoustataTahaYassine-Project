@@ -1,16 +1,15 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MoustataTahaYassine_MVC.Entity;
 
 namespace MoustataTahaYassine_MVC.Data;
 
-public class AppDbContext : IdentityDbContext<IdentityUser>
+public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
 
+    public DbSet<Utilisateur> Utilisateurs { get; set; }
     public DbSet<Categorie> Categories { get; set; }
     public DbSet<Formateur> Formateurs { get; set; }
     public DbSet<Formation> Formations { get; set; }
@@ -25,9 +24,6 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
     // (comportement à la suppression, conversion des enums).
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        // Obligatoire en premier : configure les tables d'Identity.
-        base.OnModelCreating(builder);
-
         // On ne peut pas supprimer un formateur qui a encore des formations.
         builder.Entity<Formation>()
             .HasOne(f => f.Formateur)

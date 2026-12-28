@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MoustataTahaYassine_MVC.Data;
 using MoustataTahaYassine_MVC.Entity;
@@ -8,7 +7,7 @@ namespace MoustataTahaYassine_MVC.Services;
 
 public interface IEtudiantService
 {
-    Task<(IdentityUser? User, List<string> Erreurs)> CreerCompteAsync(RegisterViewModel model);
+    Task<(Utilisateur? User, List<string> Erreurs)> CreerCompteAsync(RegisterViewModel model);
     Task<EtudiantsIndexViewModel> ListerAsync(EtudiantsIndexViewModel filtre, int taillePage = 10);
     Task<Etudiant?> DetailsAsync(int id);
     Task<EtudiantFormViewModel?> FormulaireModificationAsync(int id);
@@ -19,17 +18,17 @@ public interface IEtudiantService
 public class EtudiantService : IEtudiantService
 {
     private readonly AppDbContext _context;
-    private readonly UserManager<IdentityUser> _userManager;
+    private readonly ICompteService _comptes;
 
-    public EtudiantService(AppDbContext context, UserManager<IdentityUser> userManager)
+    public EtudiantService(AppDbContext context, ICompteService comptes)
     {
         _context = context;
-        _userManager = userManager;
+        _comptes = comptes;
     }
 
     // Inscription publique : crée le compte (rôle Etudiant) et le profil dans une transaction.
     // Sans transaction, un échec à l'enregistrement du profil laisserait un compte sans profil.
-    public async Task<(IdentityUser? User, List<string> Erreurs)> CreerCompteAsync(RegisterViewModel model)
+    public async Task<(Utilisateur? User, List<string> Erreurs)> CreerCompteAsync(RegisterViewModel model)
     {
         var email = model.Email.Trim();
         if (await _context.Etudiants.AnyAsync(e => e.Email == email))
@@ -39,14 +38,11 @@ public class EtudiantService : IEtudiantService
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
-        var user = new IdentityUser { UserName = email, Email = email };
-        var resultat = await _userManager.CreateAsync(user, model.Password);
-        if (!resultat.Succeeded)
+        var (user, erreurs) = await _comptes.CreerAsync(email, model.Password, Roles.Etudiant);
+        if (user == null)
         {
-            return (null, resultat.Errors.Select(e => e.Description).ToList());
+            return (null, erreurs);
         }
-
-        await _userManager.AddToRoleAsync(user, Roles.Etudiant);
 
         _context.Etudiants.Add(new Etudiant
         {
@@ -129,7 +125,7 @@ public class EtudiantService : IEtudiantService
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
-        var erreur = await _userManager.ChangerEmailAsync(etudiant.UserId, etudiant.Email, email);
+        var erreur = await _comptes.ChangerEmailAsync(etudiant.UserId, email);
         if (erreur != null)
         {
             return ResultatOperation.Echec(erreur);
@@ -160,10 +156,7 @@ public class EtudiantService : IEtudiantService
         _context.Etudiants.Remove(etudiant);
         await _context.SaveChangesAsync();
 
-        if (userId != null && await _userManager.FindByIdAsync(userId) is { } user)
-        {
-            await _userManager.DeleteAsync(user);
-        }
+        await _comptes.SupprimerAsync(userId);
 
         await transaction.CommitAsync();
         return ResultatOperation.Ok($"Étudiant {etudiant.Prenom} {etudiant.Nom} supprimé.");

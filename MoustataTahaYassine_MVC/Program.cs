@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using MoustataTahaYassine_MVC.Data;
@@ -17,35 +19,31 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ---------- Identity (comptes, rôles) ----------
-builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
-{
-    options.Password.RequiredLength = 8;
-    options.Password.RequireDigit = true;
-    options.Password.RequireUppercase = true;
-    options.Password.RequireNonAlphanumeric = false; // pas de caractère spécial obligatoire
-    options.SignIn.RequireConfirmedAccount = false;
-    options.User.RequireUniqueEmail = true;
+// ---------- Authentification par cookie ----------
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;   // la durée repart quand l'utilisateur est actif
+        options.Cookie.HttpOnly = true;     // le JavaScript ne peut pas lire le cookie
 
-    // Protection contre les attaques par force brute :
-    // 5 essais ratés -> compte bloqué 5 minutes.
-    options.Lockout.MaxFailedAccessAttempts = 5;
-    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-    options.Lockout.AllowedForNewUsers = true;
-})
-.AddEntityFrameworkStores<AppDbContext>()
-.AddErrorDescriber<FrenchIdentityErrorDescriber>() // messages d'erreur Identity en français
-.AddDefaultTokenProviders();
-
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.LoginPath = "/Account/Login";
-    options.AccessDeniedPath = "/Account/AccessDenied";
-    options.SlidingExpiration = true;
-    options.ExpireTimeSpan = TimeSpan.FromHours(8);
-});
+        // Le compte a pu être supprimé depuis la connexion : dans ce cas, le cookie est refusé.
+        options.Events.OnValidatePrincipal = async contexte =>
+        {
+            var userId = contexte.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var db = contexte.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+            if (!await db.Utilisateurs.AnyAsync(u => u.Id == userId))
+            {
+                contexte.RejectPrincipal();
+                await contexte.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
+    });
 
 // ---------- Services métier (logique applicative, dossier Services) ----------
+builder.Services.AddScoped<ICompteService, CompteService>();
 builder.Services.AddScoped<ICategorieService, CategorieService>();
 builder.Services.AddScoped<IFormationService, FormationService>();
 builder.Services.AddScoped<ISessionService, SessionService>();
@@ -83,7 +81,7 @@ Affichage.Devise = builder.Configuration["Application:Devise"] ?? "DH";
 
 var app = builder.Build();
 
-// Met la base à jour, crée les rôles, le compte Admin et (en développement) les données de démo.
+// Met la base à jour, crée le compte Admin et (en développement) les données de démo.
 await DbSeeder.SeedAsync(app.Services, app.Configuration, app.Environment);
 
 // ---------- Pipeline HTTP ----------

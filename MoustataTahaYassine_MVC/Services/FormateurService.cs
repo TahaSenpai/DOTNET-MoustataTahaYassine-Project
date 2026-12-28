@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MoustataTahaYassine_MVC.Data;
 using MoustataTahaYassine_MVC.Entity;
@@ -21,12 +20,12 @@ public interface IFormateurService
 public class FormateurService : IFormateurService
 {
     private readonly AppDbContext _context;
-    private readonly UserManager<IdentityUser> _userManager;
+    private readonly ICompteService _comptes;
 
-    public FormateurService(AppDbContext context, UserManager<IdentityUser> userManager)
+    public FormateurService(AppDbContext context, ICompteService comptes)
     {
         _context = context;
-        _userManager = userManager;
+        _comptes = comptes;
     }
 
     public Task<List<FormateurListeItem>> ListerAsync(string? recherche)
@@ -87,14 +86,11 @@ public class FormateurService : IFormateurService
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
-        var user = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
-        var resultat = await _userManager.CreateAsync(user, model.MotDePasse!);
-        if (!resultat.Succeeded)
+        var (user, erreurs) = await _comptes.CreerAsync(email, model.MotDePasse!, Roles.Formateur);
+        if (user == null)
         {
-            return ResultatOperation.Echec(string.Join(" ", resultat.Errors.Select(e => e.Description)));
+            return ResultatOperation.Echec(string.Join(" ", erreurs));
         }
-
-        await _userManager.AddToRoleAsync(user, Roles.Formateur);
 
         var formateur = new Formateur
         {
@@ -128,7 +124,7 @@ public class FormateurService : IFormateurService
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         // L'email sert d'identifiant de connexion : on met aussi le compte à jour.
-        var erreur = await _userManager.ChangerEmailAsync(formateur.UserId, formateur.Email, email);
+        var erreur = await _comptes.ChangerEmailAsync(formateur.UserId, email);
         if (erreur != null)
         {
             return ResultatOperation.Echec(erreur);
@@ -164,10 +160,7 @@ public class FormateurService : IFormateurService
         await _context.SaveChangesAsync();
 
         // Le compte de connexion n'a plus de raison d'exister.
-        if (userId != null && await _userManager.FindByIdAsync(userId) is { } user)
-        {
-            await _userManager.DeleteAsync(user);
-        }
+        await _comptes.SupprimerAsync(userId);
 
         await transaction.CommitAsync();
         return ResultatOperation.Ok($"Formateur {formateur.Prenom} {formateur.Nom} supprimé.");

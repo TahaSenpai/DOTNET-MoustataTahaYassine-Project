@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,10 +28,10 @@ public class Formateur
     [Display(Name = "Spécialité")]
     public string Specialite { get; set; } = string.Empty;
 
-    // Lien vers le compte de connexion (table AspNetUsers d'Identity).
+    // Lien vers le compte de connexion (table Utilisateurs).
     // Permet de savoir quel formateur est connecté et d'afficher SES formations.
     public string? UserId { get; set; }
-    public IdentityUser? User { get; set; }
+    public Utilisateur? User { get; set; }
 
     public List<Formation> Formations { get; set; } = new();
 }

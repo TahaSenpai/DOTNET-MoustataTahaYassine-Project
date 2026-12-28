@@ -1,8 +1,5 @@
-﻿@using Microsoft.AspNetCore.Identity
-@inject SignInManager<IdentityUser> SignInManager
-
-@* Partie droite du menu : change selon que l'utilisateur est connecté ou non *@
-@if (SignInManager.IsSignedIn(User))
+﻿@* Partie droite du menu : change selon que l'utilisateur est connecté ou non *@
+@if (User.Identity?.IsAuthenticated == true)
 {
     var nom = User.Identity?.Name ?? "";
     var initiale = nom.Length > 0 ? nom.Substring(0, 1).ToUpper() : "?";

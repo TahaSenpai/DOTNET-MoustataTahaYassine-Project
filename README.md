@@ -22,6 +22,7 @@ Projet .NET de **Moustata Taha Yassine** (4e année, cycle ingénieur). C'est un
 - **L'historique des conversations est enregistré en base** (tables `Conversations` et `MessagesChat`). Les derniers messages sont renvoyés au modèle pour garder le fil, et l'Admin peut consulter toutes les conversations.
 - **Il a un mode hors ligne** : si Azure n'est pas configuré ou ne répond pas, un moteur de règles répond à partir des mêmes données (prix, dates, catégories, inscription…). La démo fonctionne donc toujours.
 - **Sécurité** :
+  - authentification par **cookie** (`AddCookie`, claims), mots de passe hachés (PBKDF2 avec sel) ;
   - jeton anti-CSRF ;
   - limite de 15 messages par minute et par IP ;
   - messages de 1000 caractères au maximum ;
@@ -45,18 +46,18 @@ MoustataTahaYassine_Solution/
 ```
 
 ### Base de données `DB_MoustataTahaYassine`
-Le modèle compte 9 tables métier, en plus des tables ASP.NET Identity.
+Le modèle compte 9 tables métier, en plus de la table `Utilisateurs` (comptes de connexion).
 
 | Table | Relations |
 |---|---|
 | `Categories` | 1-N avec `Formations` |
-| `Formateurs` | 1-N avec `Formations` ; 1-1 avec un compte Identity |
+| `Formateurs` | 1-N avec `Formations` ; 1-1 avec un compte (`Utilisateurs`) |
 | `Formations` | N-1 avec `Formateurs` et `Categories` ; 1-N avec `Sessions`, `Inscriptions`, `Evaluations` |
 | `Sessions` | N-1 avec `Formations` (planning, salle) |
-| `Etudiants` | 1-1 avec un compte Identity ; 1-N avec `Inscriptions` et `Evaluations` |
+| `Etudiants` | 1-1 avec un compte (`Utilisateurs`) ; 1-N avec `Inscriptions` et `Evaluations` |
 | `Inscriptions` | **table d'association N-N** entre `Etudiants` et `Formations`, avec un statut et une date |
 | `Evaluations` | **N-N** entre `Etudiants` et `Formations` (une note par étudiant et par formation) |
-| `Conversations` | N-1 avec un compte Identity ; 1-N avec `MessagesChat` |
+| `Conversations` | N-1 avec un compte (`Utilisateurs`) ; 1-N avec `MessagesChat` |
 | `MessagesChat` | N-1 avec `Conversations` |
 
 Règles métier protégées en base :
@@ -67,6 +68,7 @@ Règles métier protégées en base :
 ### Bonnes pratiques appliquées
 - **Contrôleurs minces et services injectés** (DI), avec un résultat d'opération uniforme (`ResultatOperation`).
 - **Sécurité** :
+  - authentification par **cookie** (`AddCookie`, claims), mots de passe hachés (PBKDF2 avec sel) ;
   - `[Authorize(Roles = …)]` sur chaque action ;
   - `[ValidateAntiForgeryToken]` sur chaque POST ;
   - ViewModels (ou `[Bind]` pour les catégories) contre l'overposting ;
@@ -85,7 +87,7 @@ Prérequis : **SDK .NET 10** et **SQL Server LocalDB** (installé avec Visual St
    ```bash
    dotnet run --project MoustataTahaYassine_MVC
    ```
-2. Au premier démarrage, les migrations sont appliquées automatiquement. Les rôles et le compte Admin sont créés.
+2. Au premier démarrage, les migrations sont appliquées automatiquement. Le compte Admin est créé.
 3. En environnement **Development**, un **jeu de données de démonstration** est ajouté si la base ne contient aucune formation :
    - 6 catégories ;
    - 5 formateurs ;

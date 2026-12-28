@@ -1,26 +1,25 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MoustataTahaYassine_MVC.Data;
+using MoustataTahaYassine_MVC.Entity;
 using MoustataTahaYassine_MVC.Services;
 using MoustataTahaYassine_MVC.ViewModels;
 
 namespace MoustataTahaYassine_MVC.Controllers;
 
-// Gère la connexion, l'inscription et la déconnexion avec ASP.NET Identity.
+// Gère la connexion, l'inscription et la déconnexion avec un cookie.
 public class AccountController : BaseController
 {
-    private readonly UserManager<IdentityUser> _userManager;
-    private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly ICompteService _comptes;
     private readonly IEtudiantService _etudiants;
 
     // Les services sont fournis automatiquement par l'injection de dépendances (Program.cs)
-    public AccountController(UserManager<IdentityUser> userManager,
-                             SignInManager<IdentityUser> signInManager,
-                             IEtudiantService etudiants)
+    public AccountController(ICompteService comptes, IEtudiantService etudiants)
     {
-        _userManager = userManager;
-        _signInManager = signInManager;
+        _comptes = comptes;
         _etudiants = etudiants;
     }
 
@@ -61,7 +60,7 @@ public class AccountController : BaseController
         }
 
         // 3. Connecte directement l'utilisateur
-        await _signInManager.SignInAsync(user, isPersistent: false);
+        await ConnecterAsync(user, seSouvenir: false);
         TempData["Message"] = $"Bienvenue {model.Prenom}, votre compte a été créé. Choisissez votre première formation !";
         return RedirectToAction("Index", "Formations");
     }
@@ -85,41 +84,47 @@ public class AccountController : BaseController
             return View(model);
         }
 
-        // Le nom d'utilisateur est l'email (voir Register).
-        // lockoutOnFailure : après 5 échecs, le compte est bloqué 5 minutes (voir Program.cs).
-        var result = await _signInManager.PasswordSignInAsync(
-            model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
-
-        if (result.Succeeded)
+        // Après 5 échecs, le compte est bloqué 5 minutes (voir CompteService).
+        var (user, erreur) = await _comptes.VerifierConnexionAsync(model.Email, model.Password);
+        if (user == null)
         {
-            // Retour à la page demandée, seulement si c'est une adresse de notre site (sécurité)
-            if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
-            {
-                return Redirect(model.ReturnUrl);
-            }
-
-            // Sinon, chaque rôle arrive sur son espace
-            var user = await _userManager.FindByEmailAsync(model.Email);
-            if (user != null && await _userManager.IsInRoleAsync(user, Roles.Admin))
-            {
-                return RedirectToAction("Index", "Dashboard");
-            }
-            if (user != null && await _userManager.IsInRoleAsync(user, Roles.Formateur))
-            {
-                return RedirectToAction("Index", "EspaceFormateur");
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        if (result.IsLockedOut)
-        {
-            ModelState.AddModelError(string.Empty, "Trop de tentatives échouées : votre compte est bloqué pendant 5 minutes.");
+            ModelState.AddModelError(string.Empty, erreur!);
             return View(model);
         }
 
-        // Message volontairement général : on ne dit pas si c'est l'email ou le mot de passe qui est faux
-        ModelState.AddModelError(string.Empty, "Email ou mot de passe incorrect.");
-        return View(model);
+        await ConnecterAsync(user, model.RememberMe);
+
+        // Retour à la page demandée, seulement si c'est une adresse de notre site (sécurité)
+        if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+        {
+            return Redirect(model.ReturnUrl);
+        }
+
+        // Sinon, chaque rôle arrive sur son espace
+        return user.Role switch
+        {
+            Roles.Admin => RedirectToAction("Index", "Dashboard"),
+            Roles.Formateur => RedirectToAction("Index", "EspaceFormateur"),
+            _ => RedirectToAction("Index", "Home")
+        };
+    }
+
+    // Crée le cookie de connexion. Les claims sont les informations gardées dans le cookie (chiffré).
+    private Task ConnecterAsync(Utilisateur user, bool seSouvenir)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, user.Id), // lu par BaseController.UserId
+            new(ClaimTypes.Name, user.Email),        // User.Identity.Name
+            new(ClaimTypes.Role, user.Role)          // utilisé par [Authorize(Roles = ...)]
+        };
+        var identite = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+        return HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identite),
+            // IsPersistent : le cookie reste après la fermeture du navigateur
+            new AuthenticationProperties { IsPersistent = seSouvenir });
     }
 
     // ---------- DÉCONNEXION ----------
@@ -129,7 +134,7 @@ public class AccountController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await _signInManager.SignOutAsync();
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction("Index", "Home");
     }
 

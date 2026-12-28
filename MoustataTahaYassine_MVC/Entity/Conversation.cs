@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Identity;
 
 namespace MoustataTahaYassine_MVC.Entity;
 
@@ -21,7 +20,7 @@ public class Conversation
 
     // Compte connecté, ou null pour un visiteur anonyme.
     public string? UserId { get; set; }
-    public IdentityUser? User { get; set; }
+    public Utilisateur? User { get; set; }
 
     public List<MessageChat> Messages { get; set; } = new();
 }

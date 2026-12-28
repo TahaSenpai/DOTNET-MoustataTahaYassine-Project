@@ -99,7 +99,7 @@ public class ChatbotService : IChatbotService
         {
             var mot = filtre.Recherche.Trim();
             requete = requete.Where(c => c.Titre.Contains(mot)
-                                      || (c.User != null && c.User.Email!.Contains(mot))
+                                      || (c.User != null && c.User.Email.Contains(mot))
                                       || c.Messages.Any(m => m.Contenu.Contains(mot)));
         }
 

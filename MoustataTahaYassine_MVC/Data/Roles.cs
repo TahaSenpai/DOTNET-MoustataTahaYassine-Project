@@ -7,6 +7,4 @@ public static class Roles
     public const string Admin = "Admin";
     public const string Formateur = "Formateur";
     public const string Etudiant = "Etudiant";
-
-    public static readonly string[] Tous = { Admin, Formateur, Etudiant };
 }
