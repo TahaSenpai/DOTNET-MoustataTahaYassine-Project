@@ -211,8 +211,12 @@ public class FormationService : IFormationService
         }
         else
         {
-            formation = await _context.Formations.FindAsync(model.Id)
-                        ?? throw new KeyNotFoundException();
+            var existante = await _context.Formations.FindAsync(model.Id);
+            if (existante == null)
+            {
+                return ResultatOperation.Echec("Formation introuvable.");
+            }
+            formation = existante;
 
             // La capacité ne peut pas descendre sous le nombre de places déjà occupées.
             var occupees = await _context.Inscriptions.Where(i => i.FormationId == model.Id).CountAsync(OccupeUnePlace);

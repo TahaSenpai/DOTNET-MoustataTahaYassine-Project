@@ -39,7 +39,7 @@ MoustataTahaYassine_Solution/
     ├── Data/          AppDbContext (relations, index, règles de suppression), DbSeeder
     ├── Migrations/    migrations EF Core
     ├── Models/        attributs de validation, helpers d'affichage
-    ├── ViewModels/    un ViewModel par formulaire et par page (aucune entité exposée aux vues)
+    ├── ViewModels/    les données des pages et des formulaires (quelques vues affichent aussi des entités)
     ├── Views/         Razor et vues partielles (_CarteFormation, _Pagination, _ChatWidget…)
     └── wwwroot/       CSS, JS (site.js, chatbot.js, validation-fr.js)
 ```
@@ -69,7 +69,7 @@ Règles métier protégées en base :
 - **Sécurité** :
   - `[Authorize(Roles = …)]` sur chaque action ;
   - `[ValidateAntiForgeryToken]` sur chaque POST ;
-  - ViewModels contre l'overposting ;
+  - ViewModels (ou `[Bind]` pour les catégories) contre l'overposting ;
   - verrouillage du compte après 5 échecs de connexion ;
   - vérification que la ressource appartient bien à l'utilisateur (un étudiant ne peut annuler que ses inscriptions, un formateur ne voit que ses inscrits).
 - **Validation** côté serveur et côté client, avec des messages en français. On y trouve un attribut personnalisé `[AgeMinimum(16)]`, la règle « date de fin après la date de début », la saisie des décimales avec une virgule, la détection d'un conflit de salle entre sessions et le contrôle de la capacité maximale.

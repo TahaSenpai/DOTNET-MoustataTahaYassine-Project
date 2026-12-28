@@ -85,7 +85,12 @@ public class SessionService : ISessionService
         }
         else
         {
-            session = await _context.Sessions.FindAsync(model.Id) ?? throw new KeyNotFoundException();
+            var existante = await _context.Sessions.FindAsync(model.Id);
+            if (existante == null)
+            {
+                return ResultatOperation.Echec("Session introuvable.");
+            }
+            session = existante;
         }
 
         session.Titre = model.Titre.Trim();
